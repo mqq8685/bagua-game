@@ -32,10 +32,11 @@ header .sub{font-size:.85em;color:var(--muted);margin-top:4px}
 .question-box{background:#151525;border-radius:8px;padding:16px;margin:10px 0;border-left:3px solid var(--accent)}
 .question-box.correct{border-left-color:var(--green);background:#0a1a0f}
 .question-box.wrong{border-left-color:var(--red);background:#1a0f0f}
-.options label{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;margin:4px 0;background:#1e1e35;border-radius:6px;cursor:pointer;transition:all .15s}
-.options label:hover{background:#252545}
-.options input[type=radio]{margin-top:3px;accent-color:var(--accent)}
-input[type=text],textarea{width:100%;padding:10px 14px;margin:8px 0;background:#1a1a2e;border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.95em;font-family:inherit}
+.opt-btn{display:block;width:100%;text-align:left;padding:12px 16px;margin:4px 0;background:#1e1e35;border:2px solid var(--border);border-radius:8px;color:var(--text);cursor:pointer;font-size:.95em;transition:all .15s}
+.opt-btn:hover{background:#252550;border-color:var(--accent);transform:translateX(4px)}
+.opt-btn strong{color:var(--gold);margin-right:6px;font-size:1.05em}
+input[type=text],textarea,.input-textarea{width:100%;padding:10px 14px;margin:8px 0;background:#1a1a2e;border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.95em;font-family:inherit}
+.input-textarea{min-height:80px;resize:vertical}
 input:focus,textarea:focus{outline:none;border-color:var(--accent)}
 textarea{min-height:80px;resize:vertical}
 .feedback{padding:12px;margin:8px 0;border-radius:8px;font-size:.9em}
@@ -586,15 +587,17 @@ function renderLevel(){
   if(q.o){
     let optDiv=h('div',{className:'options'});
     q.o.forEach((opt,i)=>{
-      let lbl=h('label',{},h('input',{type:'radio',name:'qopt',value:opt[0]}),opt);
-      optDiv.appendChild(lbl);
+      let optBtn=h('button',{className:'btn btn-block opt-btn',onClick:()=>{
+        let inp=document.getElementById('answerInput');
+        if(inp)inp.value=opt[0];
+        submitAnswer();
+      }},'<strong>'+opt[0]+'</strong>'+opt.substring(1));
+      optDiv.appendChild(optBtn);
     });
     qBox.appendChild(optDiv);
-    qBox.appendChild(h('input',{type:'text',id:'answerInput',placeholder:'输入选项字母或答案，按回车提交',onKeyDown:(e)=>{
-      if(e.key==='Enter')submitAnswer();
-    }}));
+    qBox.appendChild(h('input',{type:'hidden',id:'answerInput'}));
   }else{
-    qBox.appendChild(h('textarea',{id:'answerInput',placeholder:'请输入你的答案...'}));
+    qBox.appendChild(h('textarea',{id:'answerInput',placeholder:'请输入你的答案...',className:'input-textarea'}));
   }
   qBox.appendChild(h('div',{className:'toolbar'},
     h('button',{className:'btn btn-sm btn-gold',onClick:()=>submitAnswer()},'✓ 提交'),
